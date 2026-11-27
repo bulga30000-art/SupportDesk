@@ -15,7 +15,6 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
         {
             DomainException e => (StatusCodes.Status422UnprocessableEntity, "Business rule violated", e.Message),
             ConflictException e => (StatusCodes.Status409Conflict, "Conflict", e.Message),
-            NotFoundException e => (StatusCodes.Status404NotFound, "Not found", e.Message),
             DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "Concurrency conflict",
         "The resource was modified by another request. Reload it and try again."),
             _ => (StatusCodes.Status500InternalServerError, "Unexpected error",

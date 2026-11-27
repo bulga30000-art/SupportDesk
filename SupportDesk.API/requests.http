@@ -1,43 +1,38 @@
 @host = https://localhost:7292
-@customer = aaaaaaaa-1111-1111-1111-111111111111
-@agent = bbbbbbbb-2222-2222-2222-222222222222
-@admin = cccccccc-3333-3333-3333-333333333333
-@agent2 = dddddddd-4444-4444-4444-444444444444
+@agent = 11111111-1111-1111-1111-11111111111111
+@customer = 22222222-2222-2222-2222-2222222222222
 
-### 1) Department
-# @name dept
+### 1) Department (هات الـ id من الرد)
 POST {{host}}/api/departments
 Content-Type: application/json
 
-{ "name": "IT Support {{$guid}}" }
+{ "name": "ITt Support 1" }
 
-### 2) Category
-# @name cat
+### 2) Category (حط departmentId)
 POST {{host}}/api/categories
 Content-Type: application/json
 
-{ "name": "Hardware", "departmentId": "{{dept.response.body.$.id}}" }
+{ "name": "Hardware", "departmentId": "4ac118fd-e070-402a-a494-9c4e3f46e4aa" }
 
-### 3) Create ticket (Customer)
-# @name ticket
+### 3) Ticket
 POST {{host}}/api/tickets
 Content-Type: application/json
 X-Actor-Id: {{customer}}
 X-Actor-Role: Customer
 
-{
-  "title": "Printer broken",
-  "description": "No paper feed",
-  "categoryId": "{{cat.response.body.$.id}}",
-  "priority": "High"
-}
+{ "title": "Printer broken", "description": "No paper feed", "categoryId": "هنا-id-التصنيف-الحقيقي", "priority": "High" }
 
-### 4) Claim (SupportAgent)
-POST {{host}}/api/tickets/{{ticket.response.body.$.id}}/claim
+###
+
+### 4) Claim: أول مرة لازم 200
+POST {{host}}/api/tickets/{{ticketId}}/claim
 X-Actor-Id: {{agent}}
 X-Actor-Role: SupportAgent
 
-### 5) Claim again with another agent (expect 422)
-POST {{host}}/api/tickets/{{ticket.response.body.$.id}}/claim
-X-Actor-Id: {{agent2}}
+### 5) Claim: نفس الطلب تاني لازم 422 (متعيّنة خلاص)
+### (ابعت الطلب رقم 4 مرة تانية من غير ما تغيّر حاجة)
+
+### 6) تذكرة مش موجودة لازم 404
+POST {{host}}/api/tickets/33333333-3333-3333-3333-333333333333/claim
+X-Actor-Id: {{agent}}
 X-Actor-Role: SupportAgent

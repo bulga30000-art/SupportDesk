@@ -1,18 +1,23 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using SupportDesk.API.Extensions;
+using SupportDesk.Application.Categories.Create;
 
 [ApiController]
 [Route("api/categories")]
 public class CategoriesController : ControllerBase
 {
-    private readonly CreateCategoryUseCase _create;
-    public CategoriesController(CreateCategoryUseCase create) => _create = create;
+    private readonly ISender _sender;
+
+    public CategoriesController(ISender sender) => _sender = sender;
 
     [HttpPost]
     public async Task<IActionResult> Create(CreateCategoryRequest request, CancellationToken ct)
     {
-        var dto = await _create.ExecuteAsync(request.Name, request.DepartmentId, ct);
-        return Created($"/api/categories/{dto.Id}", dto);
+        var result = await _sender.Send(new CreateCategoryCommand(request.Name, request.DepartmentId), ct);
+        return result.ToActionResult(this, dto => Created($"/api/categories/{dto.Id}", dto));
     }
+
 }
 
 public record CreateCategoryRequest(string Name, Guid DepartmentId);
